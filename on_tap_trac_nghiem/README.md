@@ -128,6 +128,8 @@ Phần trăm đóng góp chi tiết nằm trong bảng phân công nộp kèm b�
 
 Nhóm sử dụng trợ lý AI như công cụ hỗ trợ viết mã nguồn mẫu, phân tích cấu trúc dữ liệu, gỡ lỗi môi trường và biên soạn tài liệu. Toàn bộ mã nguồn được các thành viên trực tiếp chạy thử, kiểm tra đối chiếu trên thiết bị thật hoặc máy ảo và nắm rõ để giải trình khi vấn đáp. Các prompt tiêu biểu và nhật ký kiểm chứng được lưu tại thư mục [`docs/ai/`](docs/ai).
 
+Ghi nhận trên mô tả phần dự án ban đầu. Phần mở rộng phòng thi và AI được phát triển bổ sung với hỗ trợ của Codex; việc kiểm thử kết nối Gemini thật cần khóa API và phải được nhóm tự thực hiện trước khi báo cáo.
+
 | Thành viên | Công cụ AI | Nội dung hỗ trợ và kiểm chứng của sinh viên | Nhật ký chi tiết |
 |---|---|---|---|
 | Nguyễn Huy Phước (TV1) | Gemini | Phân tích cấu trúc tài liệu Word nguồn, viết và tinh chỉnh script `scripts/convert_to_json.py`, đề xuất model `Question` và `QuestionService`. Sinh viên trực tiếp chạy chuyển đổi và đối chiếu đủ 300 câu hỏi thuộc 20 khối kiến thức trong `assets/data/questions.json`. | [`docs/ai/tv1_phuoc_ai_notes.md`](docs/ai/tv1_phuoc_ai_notes.md) |
