@@ -6,6 +6,7 @@ import 'exam_screen.dart';
 import 'statistics_screen.dart';
 import '../services/result_service.dart';
 import 'wrong_questions_screen.dart';
+import 'online_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final QuizRepository quizRepository;
@@ -31,41 +32,45 @@ class _HomeScreenState extends State<HomeScreen> {
   int _questionCount = 300;
   int _topicCount = 20;
 
-  void _openExamScreen() {  //hàm mở màn hình thi thử
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => ExamScreen(
-        quizRepository: widget.quizRepository,
-        initialLanguage: _selectedLanguage,
+  void _openExamScreen() {
+    //hàm mở màn hình thi thử
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ExamScreen(
+          quizRepository: widget.quizRepository,
+          initialLanguage: _selectedLanguage,
+        ),
       ),
-    ),
-  );
-}
-  void _openStatisticsScreen() {   //hàm mở màn hình thống kê
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => StatisticsScreen(
-        resultService: ResultService(),
-        quizRepository: widget.quizRepository,
-        initialLanguage: _selectedLanguage,
-      ),
-    ),
-  );
-}
+    );
+  }
 
-  void _openWrongQuestionsScreen() { //hàm mở màn hình câu hỏi sai
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => WrongQuestionsScreen(
-        quizRepository: widget.quizRepository,
-        initialLanguage: _selectedLanguage,
+  void _openStatisticsScreen() {
+    //hàm mở màn hình thống kê
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StatisticsScreen(
+          resultService: ResultService(),
+          quizRepository: widget.quizRepository,
+          initialLanguage: _selectedLanguage,
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
+
+  void _openWrongQuestionsScreen() {
+    //hàm mở màn hình câu hỏi sai
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WrongQuestionsScreen(
+          quizRepository: widget.quizRepository,
+          initialLanguage: _selectedLanguage,
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -88,11 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String _text({
-    required String vi,
-    required String en,
-    String? bilingual,
-  }) {
+  String _text({required String vi, required String en, String? bilingual}) {
     switch (_selectedLanguage) {
       case DisplayLanguage.vi:
         return vi;
@@ -216,6 +217,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
+        IconButton(
+          tooltip: 'Học tập trực tuyến',
+          icon: const Icon(Icons.cloud_outlined),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const OnlineScreen()),
+          ),
+        ),
         const SizedBox(width: 12),
         PopupMenuButton<DisplayLanguage>(
           tooltip: _text(
@@ -232,14 +241,8 @@ class _HomeScreenState extends State<HomeScreen> {
             });
           },
           itemBuilder: (context) => [
-            _buildLanguageMenuItem(
-              DisplayLanguage.vi,
-              'Tiếng Việt',
-            ),
-            _buildLanguageMenuItem(
-              DisplayLanguage.en,
-              'English',
-            ),
+            _buildLanguageMenuItem(DisplayLanguage.vi, 'Tiếng Việt'),
+            _buildLanguageMenuItem(DisplayLanguage.en, 'English'),
             _buildLanguageMenuItem(
               DisplayLanguage.bilingual,
               'Song ngữ (VI – EN)',
@@ -376,7 +379,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   _text(
                     vi: 'Hệ thống kiến thức bài bản kèm giải thích chi tiết.',
                     en: 'Structured modules with bilingual explanations.',
-                    bilingual: 'Hệ thống kiến thức bài bản kèm lời giải song ngữ.',
+                    bilingual:
+                        'Hệ thống kiến thức bài bản kèm lời giải song ngữ.',
                   ),
                   style: TextStyle(
                     fontSize: 13,
@@ -546,7 +550,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         _text(
                           vi: 'Luyện tập nhanh',
                           en: 'Quick Practice',
-                          bilingual: 'Luyện tập nhanh · Quick Practice', 
+                          bilingual: 'Luyện tập nhanh · Quick Practice',
                         ),
                         style: const TextStyle(
                           fontSize: 16,
@@ -559,7 +563,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         _text(
                           vi: 'Làm câu hỏi kèm lời giải song ngữ ngay lập tức',
                           en: 'Practice questions with instant bilingual notes',
-                          bilingual: 'Làm câu hỏi kèm lời giải song ngữ ngay lập tức',
+                          bilingual:
+                              'Làm câu hỏi kèm lời giải song ngữ ngay lập tức',
                         ),
                         style: const TextStyle(
                           fontSize: 13,
@@ -618,7 +623,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 en: 'Timed exam mode',
                 bilingual: 'Đề thi giới hạn giờ',
               ),
-             onTap: _openExamScreen,
+              onTap: _openExamScreen,
             ),
           ),
         ],
@@ -712,7 +717,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 en: 'Practice questions you missed before',
                 bilingual: 'Làm lại các câu bạn từng trả lời nhầm',
               ),
-              onTap: _openWrongQuestionsScreen,//nút mở màn hình câu hỏi sai
+              onTap: _openWrongQuestionsScreen, //nút mở màn hình câu hỏi sai
             ),
             const Divider(
               height: 1,
@@ -732,7 +737,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 en: 'View results grouped by knowledge topic',
                 bilingual: 'Xem tổng hợp kết quả theo từng chủ đề',
               ),
-              onTap: _openStatisticsScreen,//nút mở màn hình thống kê
+              onTap: _openStatisticsScreen, //nút mở màn hình thống kê
             ),
           ],
         ),

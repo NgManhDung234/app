@@ -7,7 +7,7 @@ Chủ đề **32: Ôn tập trắc nghiệm song ngữ** (nhóm F – Giáo dụ
 
 ## 1. Mục đích
 
-QuizMaster giúp sinh viên ôn tập 20 khối kiến thức Flutter bằng bộ **300 câu trắc nghiệm song ngữ Việt – Anh**. Ứng dụng chạy hoàn toàn trên máy, **không cần mạng và không cần tài khoản**.
+QuizMaster giúp sinh viên ôn tập 20 khối kiến thức Flutter bằng bộ **300 câu trắc nghiệm song ngữ Việt – Anh**. Chế độ ôn tập và thi thử cục bộ không cần mạng hay tài khoản. Phòng thi do giảng viên tạo và trợ lý AI cần kết nối máy chủ và đăng nhập.
 
 ### Tính năng
 
@@ -20,6 +20,7 @@ QuizMaster giúp sinh viên ôn tập 20 khối kiến thức Flutter bằng b�
 | Ôn câu sai | Lưu câu trả lời sai (kể cả câu bỏ trống), làm lại câu sai, câu ôn đúng thì được gỡ khỏi danh sách | Tối thiểu |
 | Ngôn ngữ | Chọn hiển thị Tiếng Việt / English / Song ngữ | Mở rộng |
 | Đồng hồ | Đếm ngược thời gian khi thi thử | Mở rộng |
+| Trực tuyến | Tài khoản, phòng thi do giảng viên tạo và trợ lý Gemini hỗ trợ ôn tập | Mở rộng |
 | Giao diện | Có đủ trạng thái đang tải, lỗi (có nút thử lại), chưa có dữ liệu; tìm khối không dấu | Bổ sung |
 
 ## 2. Yêu cầu và cài đặt
@@ -39,11 +40,7 @@ flutter doctor        # kiểm tra môi trường, sửa các mục báo lỗi n
 
 ## 3. Cấu hình
 
-**Không cần cấu hình gì thêm.** Ứng dụng:
-
-- không dùng khoá API, mật khẩu hay biến môi trường nào;
-- không gọi mạng; toàn bộ dữ liệu nằm trong `assets/data/questions.json` và được đóng gói sẵn vào app;
-- không có tệp `.env` hay `google-services.json` cần tạo.
+Ôn tập cục bộ không cần cấu hình. Để dùng tài khoản, phòng thi và AI, xem [hướng dẫn máy chủ](../backend/README.md). Máy chủ dùng biến `GEMINI_API_KEY` cho AI; không đặt khóa trong app hay repository.
 
 ## 4. Cách chạy
 
@@ -85,15 +82,15 @@ Hai lệnh trên cũng tự chạy trên GitHub Actions mỗi lần đẩy hoặ
 | Danh sách câu sai đã ôn đúng | `shared_preferences`, khoá `resolved_wrong_questions` | Dùng để loại câu đó khỏi danh sách ôn |
 | Ngôn ngữ hiển thị | Bộ nhớ tạm trong phiên chạy | Không lưu lại sau khi tắt app |
 
-- Dữ liệu **không được gửi đi đâu**, không có máy chủ hay dịch vụ đám mây.
+- Lịch sử thi thử cục bộ nằm trên máy. Tài khoản, phòng thi và bài nộp trực tuyến lưu trên máy chủ; nội dung hỏi AI được gửi đến Gemini.
 - Dữ liệu lịch sử bị hỏng sẽ bị bỏ qua, app không bị dừng.
 - Muốn xoá toàn bộ dữ liệu: dùng nút **Xoá lịch sử** trong màn hình *Thống kê*, hoặc xoá dữ liệu / gỡ cài đặt app.
 
 ## 7. Quyền và bảo mật
 
-- **Quyền Android:** app không xin quyền nào (không camera, không vị trí, không bộ nhớ, không thông báo). Quyền `INTERNET` chỉ có trong bản debug để hot reload; bản release không có.
+- **Quyền Android:** ứng dụng dùng quyền `INTERNET` cho phòng thi và AI; bản debug cho phép HTTP nội bộ để thử nghiệm.
 - **Khoá và bí mật:** repo không chứa khoá API, mật khẩu hay token. Nếu giải nén APK, chỉ thấy mã ứng dụng và bộ câu hỏi (vốn là nội dung công khai).
-- **Quyền riêng tư:** không thu thập hay gửi dữ liệu cá nhân.
+- **Quyền riêng tư:** tài khoản, bài nộp và câu hỏi gửi AI được xử lý theo chức năng tương ứng; không nhập thông tin nhạy cảm khi thử nghiệm.
 
 ## 8. Kiến trúc
 
@@ -115,7 +112,7 @@ on_tap_trac_nghiem/
     └── widgets/                      # question_card, answer_option
 ```
 
-Giao diện (`screens`, `widgets`) chỉ gọi `QuizRepository` và `ResultService`; việc đọc dữ liệu nằm ở `services`. `QuizRepository` nhận được `customLoader` để thay dữ liệu thật bằng dữ liệu giả khi test.
+Giao diện ôn tập dùng `QuizRepository` và `ResultService`. Chức năng trực tuyến gọi API trong `backend`; `QuizRepository` hỗ trợ `customLoader` để thay dữ liệu khi test.
 
 ## 9. Thành viên và phân công
 
@@ -129,6 +126,6 @@ Phần trăm đóng góp chi tiết nằm trong bảng phân công nộp kèm b�
 
 ## 10. Hạn chế còn lại
 
-- Chưa có đồng bộ đám mây hay tài khoản: lịch sử thi chỉ nằm trên một máy.
+- Lịch sử thi thử cục bộ chỉ nằm trên một máy; phòng thi lưu tại máy chủ cấu hình riêng.
 - Ngôn ngữ hiển thị không được nhớ sau khi tắt app.
 - Mới đóng gói và thử trên Android; chưa kiểm thử trên iOS.

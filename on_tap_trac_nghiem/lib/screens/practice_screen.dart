@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'online_screen.dart';
 import '../services/quiz_repository.dart';
 import '../widgets/question_card.dart';
 import '../widgets/answer_option.dart';
@@ -63,8 +64,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _loadQuestions() {
-    final future =
-        widget.quizRepository.getQuestionsByTopic(widget.topic?.id);
+    final future = widget.quizRepository.getQuestionsByTopic(widget.topic?.id);
     future.then<void>((_) {}, onError: (_) {});
     setState(() {
       _currentIndex = 0;
@@ -82,11 +82,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
-  String _text({
-    required String vi,
-    required String en,
-    String? bilingual,
-  }) {
+  String _text({required String vi, required String en, String? bilingual}) {
     switch (_language) {
       case DisplayLanguage.vi:
         return vi;
@@ -118,10 +114,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
   String _formatCorrectAnswer(QuestionItem question) {
     final idx = question.correctIndex;
     final letter = _optionLabel(idx);
-    final viOption =
-        (idx >= 0 && idx < question.optionsVi.length) ? question.optionsVi[idx] : '';
-    final enOption =
-        (idx >= 0 && idx < question.optionsEn.length) ? question.optionsEn[idx] : viOption;
+    final viOption = (idx >= 0 && idx < question.optionsVi.length)
+        ? question.optionsVi[idx]
+        : '';
+    final enOption = (idx >= 0 && idx < question.optionsEn.length)
+        ? question.optionsEn[idx]
+        : viOption;
 
     switch (_language) {
       case DisplayLanguage.vi:
@@ -171,9 +169,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: _surfaceColor,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -240,11 +236,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       bilingual: 'Câu đúng',
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 30,
-                    color: _borderColor,
-                  ),
+                  Container(width: 1, height: 30, color: _borderColor),
                   _buildDialogMetric(
                     value: '$percentage%',
                     label: _text(
@@ -275,11 +267,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         ),
                       ),
                       child: Text(
-                        _text(
-                          vi: 'Làm lại',
-                          en: 'Retry',
-                          bilingual: 'Làm lại',
-                        ),
+                        _text(vi: 'Làm lại', en: 'Retry', bilingual: 'Làm lại'),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -320,10 +308,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
-  Widget _buildDialogMetric({
-    required String value,
-    required String label,
-  }) {
+  Widget _buildDialogMetric({required String value, required String label}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -527,9 +512,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         foregroundColor: _textPrimary,
         titleSpacing: 0,
         title: _buildAppBarTitle(),
-        actions: [
-          _buildLanguagePillButton(),
-        ],
+        actions: [_buildLanguagePillButton()],
       ),
       body: SafeArea(
         child: FutureBuilder<List<QuestionItem>>(
@@ -576,8 +559,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                         const SizedBox(height: 20),
                         _buildAnswersHeader(),
                         const SizedBox(height: 10),
-                        ...List.generate(currentQuestion.optionsVi.length, (index) {
-                          final textEn = index < currentQuestion.optionsEn.length
+                        ...List.generate(currentQuestion.optionsVi.length, (
+                          index,
+                        ) {
+                          final textEn =
+                              index < currentQuestion.optionsEn.length
                               ? currentQuestion.optionsEn[index]
                               : currentQuestion.optionsVi[index];
                           return AnswerOption(
@@ -599,6 +585,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           _buildExplanationCard(
                             question: currentQuestion,
                             isCorrectAnswer: isCorrectAnswer,
+                          ),
+                          TextButton.icon(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => OnlineScreen(
+                                  practiceContext:
+                                      'C?u h?i: ${currentQuestion.questionVi}\nC?c l?a ch?n: ${currentQuestion.optionsVi.join(' | ')}\nGi?i th?ch: ${currentQuestion.explanationVi}',
+                                ),
+                              ),
+                            ),
+                            icon: const Icon(Icons.auto_awesome),
+                            label: const Text('H?i AI v? c?u n?y'),
                           ),
                         ],
                       ],
@@ -622,9 +621,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
     required int totalQuestions,
   }) {
     final answeredCount = _isSubmitted ? currentIndex + 1 : currentIndex;
-    final unansweredCount = (totalQuestions - answeredCount).clamp(0, totalQuestions);
-    final progressValue =
-        totalQuestions > 0 ? answeredCount / totalQuestions : 0.0;
+    final unansweredCount = (totalQuestions - answeredCount).clamp(
+      0,
+      totalQuestions,
+    );
+    final progressValue = totalQuestions > 0
+        ? answeredCount / totalQuestions
+        : 0.0;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -678,7 +681,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                                 ? Icons.check_circle_rounded
                                 : Icons.radio_button_unchecked_rounded,
                             size: 13,
-                            color: _isSubmitted ? _primaryColor : _textSecondary,
+                            color: _isSubmitted
+                                ? _primaryColor
+                                : _textSecondary,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -696,8 +701,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color:
-                                  _isSubmitted ? _primaryColor : _textSecondary,
+                              color: _isSubmitted
+                                  ? _primaryColor
+                                  : _textSecondary,
                             ),
                           ),
                         ],
@@ -708,7 +714,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: _successSoft,
                   borderRadius: BorderRadius.circular(20),
@@ -888,7 +897,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                           : _text(
                               vi: 'Hãy xem đáp án đúng và giải thích bên dưới.',
                               en: 'Review the correct answer and explanation below.',
-                              bilingual: 'Xem đáp án đúng và giải thích bên dưới.',
+                              bilingual:
+                                  'Xem đáp án đúng và giải thích bên dưới.',
                             ),
                       style: const TextStyle(
                         fontSize: 12.5,
@@ -1035,11 +1045,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }) {
     final isLastQuestion = currentIndex >= totalQuestions - 1;
     final buttonText = isLastQuestion
-        ? _text(
-            vi: 'Xem kết quả',
-            en: 'View Results',
-            bilingual: 'Xem kết quả',
-          )
+        ? _text(vi: 'Xem kết quả', en: 'View Results', bilingual: 'Xem kết quả')
         : _text(
             vi: 'Câu tiếp theo',
             en: 'Next Question',
@@ -1050,28 +1056,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: const BoxDecoration(
         color: _surfaceColor,
-        border: Border(
-          top: BorderSide(color: _borderColor),
-        ),
+        border: Border(top: BorderSide(color: _borderColor)),
       ),
       child: SizedBox(
         width: double.infinity,
         height: 52,
         child: FilledButton.icon(
-          onPressed:
-              _isSubmitted ? () => _nextQuestion(totalQuestions) : null,
+          onPressed: _isSubmitted ? () => _nextQuestion(totalQuestions) : null,
           icon: Icon(
-            isLastQuestion
-                ? Icons.flag_rounded
-                : Icons.arrow_forward_rounded,
+            isLastQuestion ? Icons.flag_rounded : Icons.arrow_forward_rounded,
             size: 20,
           ),
           label: Text(
             buttonText,
-            style: const TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
           ),
           style: FilledButton.styleFrom(
             backgroundColor: _primaryColor,
