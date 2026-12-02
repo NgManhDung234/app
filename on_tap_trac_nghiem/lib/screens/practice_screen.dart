@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'online_screen.dart';
+import 'classroom_screen.dart';
+import '../services/auth_service.dart';
 import '../services/quiz_repository.dart';
 import '../widgets/question_card.dart';
 import '../widgets/answer_option.dart';
@@ -590,14 +591,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
                             onPressed: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (_) => OnlineScreen(
+                                builder: (_) => AiScreen(
+                                  request: SessionScope.maybeOf(
+                                    context,
+                                  )!.request,
                                   practiceContext:
-                                      'C?u h?i: ${currentQuestion.questionVi}\nC?c l?a ch?n: ${currentQuestion.optionsVi.join(' | ')}\nGi?i th?ch: ${currentQuestion.explanationVi}',
+                                      'Câu hỏi: ${currentQuestion.questionVi}\nCác lựa chọn: ${currentQuestion.optionsVi.join(' | ')}\nGiải thích: ${currentQuestion.explanationVi}',
                                 ),
                               ),
                             ),
                             icon: const Icon(Icons.auto_awesome),
-                            label: const Text('H?i AI v? c?u n?y'),
+                            label: const Text('Hỏi AI về câu này'),
                           ),
                         ],
                       ],

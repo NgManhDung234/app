@@ -6,20 +6,22 @@ import '../services/result_service.dart';
 class WrongQuestionsScreen extends StatefulWidget {
   final QuizRepository quizRepository;
   final DisplayLanguage initialLanguage;
+  final ResultService? resultService;
 
   const WrongQuestionsScreen({
     super.key,
     required this.quizRepository,
     this.initialLanguage = DisplayLanguage.bilingual,
+    this.resultService,
   });
 
   @override
-  State<WrongQuestionsScreen> createState() =>
-      _WrongQuestionsScreenState();
+  State<WrongQuestionsScreen> createState() => _WrongQuestionsScreenState();
 }
 
 class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
-  final ResultService _resultService = ResultService();
+  late final ResultService _resultService =
+      widget.resultService ?? ResultService();
 
   List<QuestionItem> _questions = [];
 
@@ -35,11 +37,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
     _loadWrongQuestions();
   }
 
-  String _text({
-    required String vi,
-    required String en,
-    String? bilingual,
-  }) {
+  String _text({required String vi, required String en, String? bilingual}) {
     switch (widget.initialLanguage) {
       case DisplayLanguage.vi:
         return vi;
@@ -90,8 +88,9 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
       }
 
       // Bước 2: Lấy ngân hàng câu hỏi.
-      final allQuestions =
-          await widget.quizRepository.getQuestionsByTopic(null);
+      final allQuestions = await widget.quizRepository.getQuestionsByTopic(
+        null,
+      );
 
       // Bước 3: Chỉ giữ lại những câu có ID nằm trong danh sách sai.
       final wrongQuestions = allQuestions
@@ -99,9 +98,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
           .toList();
 
       // Sắp xếp theo số thứ tự câu hỏi trong ngân hàng.
-      wrongQuestions.sort(
-        (a, b) => a.number.compareTo(b.number),
-      );
+      wrongQuestions.sort((a, b) => a.number.compareTo(b.number));
 
       if (!mounted) return;
 
@@ -185,15 +182,10 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
       return Scaffold(
         appBar: AppBar(
           title: Text(
-            _text(
-              vi: 'Ôn tập câu trả lời sai',
-              en: 'Review Wrong Answers',
-            ),
+            _text(vi: 'Ôn tập câu trả lời sai', en: 'Review Wrong Answers'),
           ),
         ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -214,10 +206,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _text(
-            vi: 'Ôn tập câu trả lời sai',
-            en: 'Review Wrong Answers',
-          ),
+          _text(vi: 'Ôn tập câu trả lời sai', en: 'Review Wrong Answers'),
         ),
         actions: [
           Padding(
@@ -225,9 +214,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
             child: Center(
               child: Text(
                 '${_currentIndex + 1}/${_questions.length}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -256,19 +243,13 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                     vi: 'Câu hỏi số ${question.number}',
                     en: 'Question #${question.number}',
                   ),
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 13,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 13),
                 ),
                 const SizedBox(height: 16),
 
                 // Nội dung câu hỏi
                 Text(
-                  _resolveText(
-                    question.questionVi,
-                    question.questionEn,
-                  ),
+                  _resolveText(question.questionVi, question.questionEn),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -288,9 +269,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                     ),
                     child: SelectableText(
                       question.codeSnippet,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                      ),
+                      style: const TextStyle(fontFamily: 'monospace'),
                     ),
                   ),
                 ],
@@ -298,10 +277,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                 const SizedBox(height: 24),
 
                 Text(
-                  _text(
-                    vi: 'CHỌN ĐÁP ÁN',
-                    en: 'SELECT AN ANSWER',
-                  ),
+                  _text(vi: 'CHỌN ĐÁP ÁN', en: 'SELECT AN ANSWER'),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
@@ -313,8 +289,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                 // Danh sách đáp án
                 ...List.generate(question.optionsVi.length, (index) {
                   final isSelected = _selectedAnswerIndex == index;
-                  final isCorrectOption =
-                      index == question.correctIndex;
+                  final isCorrectOption = index == question.correctIndex;
                   final optionEn = index < question.optionsEn.length
                       ? question.optionsEn[index]
                       : question.optionsVi[index];
@@ -345,31 +320,21 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                       leading: CircleAvatar(
                         radius: 16,
                         backgroundColor: isSelected
-                            ? (isCorrectOption
-                                ? Colors.green
-                                : Colors.red)
+                            ? (isCorrectOption ? Colors.green : Colors.red)
                             : Colors.grey.shade200,
                         child: Text(
                           _optionLabel(index),
                           style: TextStyle(
-                            color: isSelected
-                                ? Colors.white
-                                : Colors.black87,
+                            color: isSelected ? Colors.white : Colors.black87,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       title: Text(
-                        _resolveText(
-                          question.optionsVi[index],
-                          optionEn,
-                        ),
+                        _resolveText(question.optionsVi[index], optionEn),
                       ),
                       trailing: _isCorrect && isCorrectOption
-                          ? const Icon(
-                              Icons.check_circle,
-                              color: Colors.green,
-                            )
+                          ? const Icon(Icons.check_circle, color: Colors.green)
                           : null,
                     ),
                   );
@@ -378,8 +343,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                 const SizedBox(height: 16),
 
                 // Phản hồi sau khi chọn đáp án
-                if (_selectedAnswerIndex != null)
-                  _buildFeedback(question),
+                if (_selectedAnswerIndex != null) _buildFeedback(question),
               ],
             ),
           ),
@@ -396,14 +360,8 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                   onPressed: _isCorrect ? _nextQuestion : null,
                   child: Text(
                     _currentIndex < _questions.length - 1
-                        ? _text(
-                            vi: 'Câu tiếp theo',
-                            en: 'Next Question',
-                          )
-                        : _text(
-                            vi: 'Hoàn thành ôn tập',
-                            en: 'Finish Review',
-                          ),
+                        ? _text(vi: 'Câu tiếp theo', en: 'Next Question')
+                        : _text(vi: 'Hoàn thành ôn tập', en: 'Finish Review'),
                   ),
                 ),
               ),
@@ -428,17 +386,11 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                ),
+                const Icon(Icons.check_circle, color: Colors.green),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _text(
-                      vi: 'Chính xác!',
-                      en: 'Correct!',
-                    ),
+                    _text(vi: 'Chính xác!', en: 'Correct!'),
                     style: const TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,
@@ -450,18 +402,12 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
             if (question.explanationVi.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                _text(
-                  vi: 'Giải thích:',
-                  en: 'Explanation:',
-                ),
+                _text(vi: 'Giải thích:', en: 'Explanation:'),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
-                _resolveText(
-                  question.explanationVi,
-                  question.explanationEn,
-                ),
+                _resolveText(question.explanationVi, question.explanationEn),
               ),
             ],
           ],
@@ -481,10 +427,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.cancel_outlined,
-                color: Colors.red,
-              ),
+              const Icon(Icons.cancel_outlined, color: Colors.red),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -506,9 +449,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
               vi: 'Đáp án đúng: ${_optionLabel(question.correctIndex)}',
               en: 'Correct answer: ${_optionLabel(question.correctIndex)}',
             ),
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -519,10 +460,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _text(
-            vi: 'Ôn tập câu trả lời sai',
-            en: 'Review Wrong Answers',
-          ),
+          _text(vi: 'Ôn tập câu trả lời sai', en: 'Review Wrong Answers'),
         ),
       ),
       body: Center(
@@ -560,10 +498,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
               FilledButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  _text(
-                    vi: 'Quay lại trang chủ',
-                    en: 'Back to Home',
-                  ),
+                  _text(vi: 'Quay lại trang chủ', en: 'Back to Home'),
                 ),
               ),
             ],
@@ -576,12 +511,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
   Widget _buildCompletedScreen() {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          _text(
-            vi: 'Hoàn thành ôn tập',
-            en: 'Review Completed',
-          ),
-        ),
+        title: Text(_text(vi: 'Hoàn thành ôn tập', en: 'Review Completed')),
         automaticallyImplyLeading: false,
       ),
       body: Center(
@@ -622,12 +552,7 @@ class _WrongQuestionsScreenState extends State<WrongQuestionsScreen> {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  child: Text(
-                    _text(
-                      vi: 'Về trang chủ',
-                      en: 'Back to Home',
-                    ),
-                  ),
+                  child: Text(_text(vi: 'Về trang chủ', en: 'Back to Home')),
                 ),
               ),
             ],

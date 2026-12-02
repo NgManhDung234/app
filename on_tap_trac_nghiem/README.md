@@ -7,7 +7,7 @@ Chủ đề **32: Ôn tập trắc nghiệm song ngữ** (nhóm F – Giáo dụ
 
 ## 1. Mục đích
 
-QuizMaster giúp sinh viên ôn tập 20 khối kiến thức Flutter bằng bộ **300 câu trắc nghiệm song ngữ Việt – Anh**. Chế độ ôn tập và thi thử cục bộ không cần mạng hay tài khoản. Phòng thi do giảng viên tạo và trợ lý AI cần kết nối máy chủ và đăng nhập.
+QuizMaster giúp sinh viên ôn tập 20 khối kiến thức Flutter bằng bộ **300 câu trắc nghiệm song ngữ Việt – Anh**. Người dùng đăng nhập khi khởi động; sau đó phần ôn tập và thi thử cục bộ sử dụng dữ liệu trên thiết bị. Đăng nhập, phòng thi và trợ lý AI cần máy chủ.
 
 ### Tính năng
 
@@ -40,7 +40,7 @@ flutter doctor        # kiểm tra môi trường, sửa các mục báo lỗi n
 
 ## 3. Cấu hình
 
-Ôn tập cục bộ không cần cấu hình. Để dùng tài khoản, phòng thi và AI, xem [hướng dẫn máy chủ](../backend/README.md). Máy chủ dùng biến `GEMINI_API_KEY` cho AI; không đặt khóa trong app hay repository.
+Để đăng nhập và sử dụng app, chạy máy chủ theo [hướng dẫn máy chủ](../backend/README.md). Máy chủ dùng biến `GEMINI_API_KEY` cho AI; không đặt khóa trong app hay repository.
 
 ## 4. Cách chạy
 
@@ -78,11 +78,12 @@ Hai lệnh trên cũng tự chạy trên GitHub Actions mỗi lần đẩy hoặ
 | Dữ liệu | Nơi lưu | Ghi chú |
 |---|---|---|
 | Ngân hàng 300 câu hỏi | `assets/data/questions.json`, đóng gói trong app | Chỉ đọc. Có thể sinh lại từ Word bằng `scripts/convert_to_json.py` |
-| Lịch sử các bài thi (điểm, đáp án đã chọn, khối) | Bộ nhớ cục bộ của app qua `shared_preferences`, khoá `exam_results` | Chỉ nằm trên máy người dùng |
-| Danh sách câu sai đã ôn đúng | `shared_preferences`, khoá `resolved_wrong_questions` | Dùng để loại câu đó khỏi danh sách ôn |
+| Lịch sử các bài thi (điểm, đáp án đã chọn, khối) | `shared_preferences`, khoá `exam_results:<tài khoản>` | Lưu cục bộ theo tên tài khoản |
+| Danh sách câu sai đã ôn đúng | `shared_preferences`, khoá `resolved_wrong_questions:<tài khoản>` | Lưu cục bộ theo tên tài khoản |
 | Ngôn ngữ hiển thị | Bộ nhớ tạm trong phiên chạy | Không lưu lại sau khi tắt app |
 
 - Lịch sử thi thử cục bộ nằm trên máy. Tài khoản, phòng thi và bài nộp trực tuyến lưu trên máy chủ; nội dung hỏi AI được gửi đến Gemini.
+- Lịch sử từ phiên bản cũ không gắn tài khoản vẫn được giữ trên thiết bị, nhưng không tự gán cho tài khoản mới.
 - Dữ liệu lịch sử bị hỏng sẽ bị bỏ qua, app không bị dừng.
 - Muốn xoá toàn bộ dữ liệu: dùng nút **Xoá lịch sử** trong màn hình *Thống kê*, hoặc xoá dữ liệu / gỡ cài đặt app.
 

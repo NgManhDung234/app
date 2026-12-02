@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
+import 'services/auth_service.dart';
 import 'services/quiz_repository.dart';
 
 void main() {
@@ -7,13 +9,23 @@ void main() {
   runApp(QuizMasterApp(quizRepository: QuizRepository()));
 }
 
-class QuizMasterApp extends StatelessWidget {
+class QuizMasterApp extends StatefulWidget {
   final QuizRepository quizRepository;
+  final AuthService? authService;
 
   const QuizMasterApp({
     super.key,
     required this.quizRepository,
+    this.authService,
   });
+
+  @override
+  State<QuizMasterApp> createState() => _QuizMasterAppState();
+}
+
+class _QuizMasterAppState extends State<QuizMasterApp> {
+  late final AuthService auth = widget.authService ?? AuthService();
+  UserSession? session;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +47,20 @@ class QuizMasterApp extends StatelessWidget {
           centerTitle: false,
         ),
       ),
-      home: HomeScreen(quizRepository: quizRepository),
+      home: session == null
+          ? LoginScreen(
+              auth: auth,
+              onLogin: (value) => setState(() => session = value),
+            )
+          : SessionScope(
+              service: auth,
+              session: session!,
+              child: HomeScreen(
+                quizRepository: widget.quizRepository,
+                session: session!,
+                onLogout: () => setState(() => session = null),
+              ),
+            ),
     );
   }
 }

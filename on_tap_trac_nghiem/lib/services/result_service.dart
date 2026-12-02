@@ -5,8 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/exam_result.dart';
 
 class ResultService {
-  static const String _resultsKey = 'exam_results';
-  static const String _resolvedWrongKey = 'resolved_wrong_questions';
+  final String? userId;
+  ResultService({this.userId});
+  String get _suffix =>
+      userId == null ? '' : ':${Uri.encodeComponent(userId!)}';
+  String get _resultsKey => 'exam_results$_suffix';
+  String get _resolvedWrongKey => 'resolved_wrong_questions$_suffix';
 
   // Lưu một kết quả thi
   Future<void> saveResult(ExamResult result) async {
@@ -25,9 +29,7 @@ class ResultService {
     // Nếu một câu đã ôn đúng nhưng sau đó lại làm sai trong bài thi mới,
     // câu đó cần xuất hiện trở lại trong danh sách ôn tập.
     final resolvedIds = prefs.getStringList(_resolvedWrongKey) ?? [];
-    resolvedIds.removeWhere(
-      (id) => result.wrongQuestionIds.contains(id),
-    );
+    resolvedIds.removeWhere((id) => result.wrongQuestionIds.contains(id));
     await prefs.setStringList(_resolvedWrongKey, resolvedIds);
   }
 
@@ -46,19 +48,13 @@ class ResultService {
 
       for (final item in jsonList) {
         try {
-          results.add(
-            ExamResult.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
-          );
+          results.add(ExamResult.fromJson(Map<String, dynamic>.from(item)));
         } catch (_) {
           // Bỏ qua bản ghi lỗi định dạng
         }
       }
 
-      results.sort(
-        (a, b) => b.completedAt.compareTo(a.completedAt),
-      );
+      results.sort((a, b) => b.completedAt.compareTo(a.completedAt));
 
       return results;
     } catch (_) {
@@ -77,8 +73,7 @@ class ResultService {
       wrongIds.addAll(result.wrongQuestionIds);
     }
 
-    final resolvedIds =
-        prefs.getStringList(_resolvedWrongKey) ?? [];
+    final resolvedIds = prefs.getStringList(_resolvedWrongKey) ?? [];
 
     wrongIds.removeAll(resolvedIds);
 
@@ -89,8 +84,7 @@ class ResultService {
   Future<void> markQuestionCorrect(String questionId) async {
     final prefs = await SharedPreferences.getInstance();
 
-    final resolvedIds =
-        prefs.getStringList(_resolvedWrongKey) ?? [];
+    final resolvedIds = prefs.getStringList(_resolvedWrongKey) ?? [];
 
     if (!resolvedIds.contains(questionId)) {
       resolvedIds.add(questionId);

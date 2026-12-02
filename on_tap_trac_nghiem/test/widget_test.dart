@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:on_tap_trac_nghiem/main.dart';
+import 'package:on_tap_trac_nghiem/screens/home_screen.dart';
+import 'package:on_tap_trac_nghiem/services/auth_service.dart';
 import 'package:on_tap_trac_nghiem/models/question.dart';
 import 'package:on_tap_trac_nghiem/services/quiz_repository.dart';
+
+Widget signedInApp(QuizRepository repo, {String role = 'student'}) {
+  final session = UserSession(username: 'test', role: role, token: 'test');
+  return MaterialApp(
+    home: SessionScope(
+      service: AuthService(),
+      session: session,
+      child: HomeScreen(
+        quizRepository: repo,
+        session: session,
+        onLogout: () {},
+      ),
+    ),
+  );
+}
 
 List<Question> _buildSampleQuestions() {
   return const [
@@ -19,10 +35,22 @@ List<Question> _buildSampleQuestions() {
       ),
       codeSnippet: 'const double pi = 3.14;',
       options: [
-        QuestionOption(key: 'A', text: BilingualText(vi: 'final', en: 'final')),
-        QuestionOption(key: 'B', text: BilingualText(vi: 'var', en: 'var')),
-        QuestionOption(key: 'C', text: BilingualText(vi: 'const', en: 'const')),
-        QuestionOption(key: 'D', text: BilingualText(vi: 'late', en: 'late')),
+        QuestionOption(
+          key: 'A',
+          text: BilingualText(vi: 'final', en: 'final'),
+        ),
+        QuestionOption(
+          key: 'B',
+          text: BilingualText(vi: 'var', en: 'var'),
+        ),
+        QuestionOption(
+          key: 'C',
+          text: BilingualText(vi: 'const', en: 'const'),
+        ),
+        QuestionOption(
+          key: 'D',
+          text: BilingualText(vi: 'late', en: 'late'),
+        ),
       ],
       correctAnswer: 'C',
       explanation: BilingualText(
@@ -44,10 +72,22 @@ List<Question> _buildSampleQuestions() {
       ),
       codeSnippet: '',
       options: [
-        QuestionOption(key: 'A', text: BilingualText(vi: 'List', en: 'List')),
-        QuestionOption(key: 'B', text: BilingualText(vi: 'Set', en: 'Set')),
-        QuestionOption(key: 'C', text: BilingualText(vi: 'Map', en: 'Map')),
-        QuestionOption(key: 'D', text: BilingualText(vi: 'Runes', en: 'Runes')),
+        QuestionOption(
+          key: 'A',
+          text: BilingualText(vi: 'List', en: 'List'),
+        ),
+        QuestionOption(
+          key: 'B',
+          text: BilingualText(vi: 'Set', en: 'Set'),
+        ),
+        QuestionOption(
+          key: 'C',
+          text: BilingualText(vi: 'Map', en: 'Map'),
+        ),
+        QuestionOption(
+          key: 'D',
+          text: BilingualText(vi: 'Runes', en: 'Runes'),
+        ),
       ],
       correctAnswer: 'A',
       explanation: BilingualText(
@@ -69,10 +109,22 @@ List<Question> _buildSampleQuestions() {
       ),
       codeSnippet: '',
       options: [
-        QuestionOption(key: 'A', text: BilingualText(vi: 'Hàng ngang', en: 'Row')),
-        QuestionOption(key: 'B', text: BilingualText(vi: 'Cột dọc', en: 'Column')),
-        QuestionOption(key: 'C', text: BilingualText(vi: 'Chồng lớp', en: 'Stack')),
-        QuestionOption(key: 'D', text: BilingualText(vi: 'Lưới', en: 'GridView')),
+        QuestionOption(
+          key: 'A',
+          text: BilingualText(vi: 'Hàng ngang', en: 'Row'),
+        ),
+        QuestionOption(
+          key: 'B',
+          text: BilingualText(vi: 'Cột dọc', en: 'Column'),
+        ),
+        QuestionOption(
+          key: 'C',
+          text: BilingualText(vi: 'Chồng lớp', en: 'Stack'),
+        ),
+        QuestionOption(
+          key: 'D',
+          text: BilingualText(vi: 'Lưới', en: 'GridView'),
+        ),
       ],
       correctAnswer: 'B',
       explanation: BilingualText(
@@ -86,9 +138,7 @@ List<Question> _buildSampleQuestions() {
 
 QuizRepository _createFakeRepository({List<Question>? data}) {
   final source = data ?? _buildSampleQuestions();
-  return QuizRepository(
-    customLoader: () async => source,
-  );
+  return QuizRepository(customLoader: () async => source);
 }
 
 void main() {
@@ -102,14 +152,17 @@ void main() {
       expect(parsed.en, 'The Dart language');
     });
 
-    test('2. parseBilingualBlockName giữ nguyên fallback khi thiếu dấu phân cách', () {
-      final parsed = QuizRepository.parseBilingualBlockName(
-        'K02',
-        'K02: Công cụ phát triển',
-      );
-      expect(parsed.vi, 'Công cụ phát triển');
-      expect(parsed.en, 'Công cụ phát triển');
-    });
+    test(
+      '2. parseBilingualBlockName giữ nguyên fallback khi thiếu dấu phân cách',
+      () {
+        final parsed = QuizRepository.parseBilingualBlockName(
+          'K02',
+          'K02: Công cụ phát triển',
+        );
+        expect(parsed.vi, 'Công cụ phát triển');
+        expect(parsed.en, 'Công cụ phát triển');
+      },
+    );
 
     test('3. parseBlockOrder trích xuất đúng số thứ tự từ K01..K20', () {
       expect(QuizRepository.parseBlockOrder('K01'), 1);
@@ -133,40 +186,46 @@ void main() {
       expect(q.isCorrect('A'), isFalse);
     });
 
-    test('6. getTopics nhóm đúng khối kiến thức, sắp xếp tăng dần và đếm đủ số câu', () async {
-      final repo = _createFakeRepository();
-      final topics = await repo.getTopics();
-      expect(topics.length, 2);
-      expect(topics[0].id, 'K01');
-      expect(topics[0].questionCount, 2);
-      expect(topics[1].id, 'K04');
-      expect(topics[1].questionCount, 1);
-    });
+    test(
+      '6. getTopics nhóm đúng khối kiến thức, sắp xếp tăng dần và đếm đủ số câu',
+      () async {
+        final repo = _createFakeRepository();
+        final topics = await repo.getTopics();
+        expect(topics.length, 2);
+        expect(topics[0].id, 'K01');
+        expect(topics[0].questionCount, 2);
+        expect(topics[1].id, 'K04');
+        expect(topics[1].questionCount, 1);
+      },
+    );
 
-    test('7. Bỏ qua câu hỏi hỏng định dạng và câu trùng ID mà không làm app dừng', () async {
-      const corrupted = Question(
-        id: 'BAD-1',
-        number: 99,
-        tier: 'Tầng 1',
-        blockId: 'K01',
-        blockName: 'K01: Ngôn ngữ Dart · The Dart language',
-        difficulty: 'Nhớ',
-        question: BilingualText(vi: '', en: ''),
-        codeSnippet: '',
-        options: [],
-        correctAnswer: 'Z',
-        explanation: BilingualText(vi: '', en: ''),
-        referenceUrl: '',
-      );
-      final sample = _buildSampleQuestions();
-      final repo = _createFakeRepository(
-        data: [sample[0], sample[0], corrupted, sample[2]],
-      );
+    test(
+      '7. Bỏ qua câu hỏi hỏng định dạng và câu trùng ID mà không làm app dừng',
+      () async {
+        const corrupted = Question(
+          id: 'BAD-1',
+          number: 99,
+          tier: 'Tầng 1',
+          blockId: 'K01',
+          blockName: 'K01: Ngôn ngữ Dart · The Dart language',
+          difficulty: 'Nhớ',
+          question: BilingualText(vi: '', en: ''),
+          codeSnippet: '',
+          options: [],
+          correctAnswer: 'Z',
+          explanation: BilingualText(vi: '', en: ''),
+          referenceUrl: '',
+        );
+        final sample = _buildSampleQuestions();
+        final repo = _createFakeRepository(
+          data: [sample[0], sample[0], corrupted, sample[2]],
+        );
 
-      final questions = await repo.getQuestionsByTopic(null);
-      expect(questions.length, 2);
-      expect(questions.map((e) => e.id), ['K01-001', 'K04-001']);
-    });
+        final questions = await repo.getQuestionsByTopic(null);
+        expect(questions.length, 2);
+        expect(questions.map((e) => e.id), ['K01-001', 'K04-001']);
+      },
+    );
 
     test('8. getQuestionsByTopic lọc chính xác theo blockId', () async {
       final repo = _createFakeRepository();
@@ -199,177 +258,196 @@ void main() {
 
     test('10. simulateError ném ngoại lệ tiếng Việt dễ hiểu', () async {
       final repo = _createFakeRepository()..simulateError = true;
-      await expectLater(
-        repo.getTopics(),
-        throwsA(isA<Exception>()),
-      );
+      await expectLater(repo.getTopics(), throwsA(isA<Exception>()));
     });
 
-    test('11. simulateEmpty trả về danh sách rỗng cho cả topics và questions', () async {
-      final repo = _createFakeRepository()..simulateEmpty = true;
-      expect(await repo.getTopics(), isEmpty);
-      expect(await repo.getQuestionsByTopic(null), isEmpty);
-    });
+    test(
+      '11. simulateEmpty trả về danh sách rỗng cho cả topics và questions',
+      () async {
+        final repo = _createFakeRepository()..simulateEmpty = true;
+        expect(await repo.getTopics(), isEmpty);
+        expect(await repo.getQuestionsByTopic(null), isEmpty);
+      },
+    );
 
-    test('12. getSummaryStats trả về đúng tổng số câu hỏi và tổng số chủ đề', () async {
-      final repo = _createFakeRepository();
-      final stats = await repo.getSummaryStats();
-      expect(stats.questionCount, 3);
-      expect(stats.topicCount, 2);
-    });
+    test(
+      '12. getSummaryStats trả về đúng tổng số câu hỏi và tổng số chủ đề',
+      () async {
+        final repo = _createFakeRepository();
+        final stats = await repo.getSummaryStats();
+        expect(stats.questionCount, 3);
+        expect(stats.topicCount, 2);
+      },
+    );
 
-    test('13. TopicItem.displayName trả về đúng chuỗi theo từng DisplayLanguage', () async {
-      final repo = _createFakeRepository();
-      final topic = (await repo.getTopics()).first;
-      expect(topic.displayName(DisplayLanguage.vi), 'Ngôn ngữ Dart');
-      expect(topic.displayName(DisplayLanguage.en), 'The Dart language');
-      expect(
-        topic.displayName(DisplayLanguage.bilingual),
-        'Ngôn ngữ Dart · The Dart language',
-      );
-    });
+    test(
+      '13. TopicItem.displayName trả về đúng chuỗi theo từng DisplayLanguage',
+      () async {
+        final repo = _createFakeRepository();
+        final topic = (await repo.getTopics()).first;
+        expect(topic.displayName(DisplayLanguage.vi), 'Ngôn ngữ Dart');
+        expect(topic.displayName(DisplayLanguage.en), 'The Dart language');
+        expect(
+          topic.displayName(DisplayLanguage.bilingual),
+          'Ngôn ngữ Dart · The Dart language',
+        );
+      },
+    );
   });
 
   group('Widget Tests — Luồng giao diện chính', () {
-    testWidgets('14. HomeScreen hiển thị đầy đủ thành phần và đổi ngôn ngữ mượt mà',
-        (WidgetTester tester) async {
-      final repo = _createFakeRepository();
-      await tester.pumpWidget(QuizMasterApp(quizRepository: repo));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '14. HomeScreen hiển thị đầy đủ thành phần và đổi ngôn ngữ mượt mà',
+      (WidgetTester tester) async {
+        final repo = _createFakeRepository();
+        await tester.pumpWidget(signedInApp(repo));
+        await tester.pumpAndSettle();
 
-      expect(find.text('QuizMaster'), findsOneWidget);
-      expect(find.text('Luyện tập nhanh · Quick Practice'), findsOneWidget);
-      expect(find.text('Chọn chủ đề · Select Topic'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
+        expect(find.text('QuizMaster'), findsOneWidget);
+        expect(find.text('Luyện tập nhanh · Quick Practice'), findsOneWidget);
+        expect(find.text('Chọn chủ đề · Select Topic'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
 
-      await tester.tap(find.text('Song ngữ'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('English'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Song ngữ'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Quick Practice'), findsOneWidget);
-      expect(find.text('Select Topic'), findsOneWidget);
-    });
+        expect(find.text('Quick Practice'), findsOneWidget);
+        expect(find.text('Select Topic'), findsOneWidget);
+      },
+    );
 
-    testWidgets('15. TopicScreen tìm kiếm tiếng Việt không dấu và xóa từ khóa',
-        (WidgetTester tester) async {
-      final repo = _createFakeRepository();
-      await tester.pumpWidget(QuizMasterApp(quizRepository: repo));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '15. TopicScreen tìm kiếm tiếng Việt không dấu và xóa từ khóa',
+      (WidgetTester tester) async {
+        final repo = _createFakeRepository();
+        await tester.pumpWidget(signedInApp(repo));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Chọn chủ đề · Select Topic'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Chọn chủ đề · Select Topic'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
-      expect(find.text('Bố cục'), findsOneWidget);
+        expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
+        expect(find.text('Bố cục'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'bo cuc');
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'bo cuc');
+        await tester.pumpAndSettle();
 
-      expect(find.text('Bố cục'), findsOneWidget);
-      expect(find.text('Ngôn ngữ Dart'), findsNothing);
+        expect(find.text('Bố cục'), findsOneWidget);
+        expect(find.text('Ngôn ngữ Dart'), findsNothing);
 
-      await tester.enterText(find.byType(TextField), 'khongtontai');
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'khongtontai');
+        await tester.pumpAndSettle();
 
-      expect(find.text('Không tìm thấy chủ đề phù hợp'), findsOneWidget);
+        expect(find.text('Không tìm thấy chủ đề phù hợp'), findsOneWidget);
 
-      final clearBtn = find.text('Xóa tìm kiếm (Clear)');
-      await tester.ensureVisible(clearBtn);
-      await tester.tap(clearBtn);
-      await tester.pumpAndSettle();
+        final clearBtn = find.text('Xóa tìm kiếm (Clear)');
+        await tester.ensureVisible(clearBtn);
+        await tester.tap(clearBtn);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
-      expect(find.text('Bố cục'), findsOneWidget);
-    });
+        expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
+        expect(find.text('Bố cục'), findsOneWidget);
+      },
+    );
 
-    testWidgets('16. TopicScreen xử lý đầy đủ trạng thái Lỗi và Trống có nút khôi phục',
-        (WidgetTester tester) async {
-      final repo = _createFakeRepository();
-      await tester.pumpWidget(QuizMasterApp(quizRepository: repo));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '16. TopicScreen xử lý đầy đủ trạng thái Lỗi và Trống có nút khôi phục',
+      (WidgetTester tester) async {
+        final repo = _createFakeRepository();
+        await tester.pumpWidget(signedInApp(repo));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Chọn chủ đề · Select Topic'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Chọn chủ đề · Select Topic'));
+        await tester.pumpAndSettle();
 
-      // Giả lập Lỗi
-      await tester.tap(find.byIcon(Icons.bug_report_rounded));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Giả lập Lỗi (Error)'));
-      await tester.pumpAndSettle();
+        // Giả lập Lỗi
+        await tester.tap(find.byIcon(Icons.bug_report_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Giả lập Lỗi (Error)'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Không thể tải danh sách chủ đề'), findsOneWidget);
+        expect(find.text('Không thể tải danh sách chủ đề'), findsOneWidget);
 
-      await tester.tap(find.text('Thử lại (Retry)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
+        await tester.tap(find.text('Thử lại (Retry)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
 
-      // Giả lập Trống
-      await tester.tap(find.byIcon(Icons.bug_report_rounded));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Giả lập Trống (Empty)'));
-      await tester.pumpAndSettle();
+        // Giả lập Trống
+        await tester.tap(find.byIcon(Icons.bug_report_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Giả lập Trống (Empty)'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Chưa có chủ đề nào (No topics yet)'), findsOneWidget);
+        expect(find.text('Chưa có chủ đề nào (No topics yet)'), findsOneWidget);
 
-      await tester.tap(find.text('Nạp lại dữ liệu (Reload)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
-    });
+        await tester.tap(find.text('Nạp lại dữ liệu (Reload)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Ngôn ngữ Dart'), findsOneWidget);
+      },
+    );
 
-    testWidgets('17. Luồng PracticeScreen: hiện code snippet, chọn đáp án, hiện giải thích và tổng kết',
-        (WidgetTester tester) async {
-      final repo = _createFakeRepository();
-      await tester.pumpWidget(QuizMasterApp(quizRepository: repo));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '17. Luồng PracticeScreen: hiện code snippet, chọn đáp án, hiện giải thích và tổng kết',
+      (WidgetTester tester) async {
+        final repo = _createFakeRepository();
+        await tester.pumpWidget(signedInApp(repo));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Chọn chủ đề · Select Topic'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Chọn chủ đề · Select Topic'));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Bố cục'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Bố cục'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Widget nào sắp xếp các widget con theo chiều dọc?'), findsOneWidget);
+        expect(
+          find.text('Widget nào sắp xếp các widget con theo chiều dọc?'),
+          findsOneWidget,
+        );
 
-      final correctOption = find.text('Cột dọc');
-      await tester.ensureVisible(correctOption);
-      await tester.tap(correctOption);
-      await tester.pumpAndSettle();
+        final correctOption = find.text('Cột dọc');
+        await tester.ensureVisible(correctOption);
+        await tester.tap(correctOption);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Chính xác! · Correct!'), findsOneWidget);
-      expect(find.text('1 đúng'), findsOneWidget);
+        expect(find.text('Chính xác! · Correct!'), findsOneWidget);
+        expect(find.text('1 đúng'), findsOneWidget);
 
-      await tester.tap(find.text('Xem kết quả'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Xem kết quả'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Hoàn thành luyện tập'), findsOneWidget);
-      expect(find.text('100%'), findsOneWidget);
-    });
+        expect(find.text('Hoàn thành luyện tập'), findsOneWidget);
+        expect(find.text('100%'), findsOneWidget);
+      },
+    );
 
-    testWidgets('18. PracticeScreen hiển thị codeSnippet và không lặp đáp án khi VI trùng EN',
-        (WidgetTester tester) async {
-      final repo = _createFakeRepository();
-      await tester.pumpWidget(QuizMasterApp(quizRepository: repo));
-      await tester.pumpAndSettle();
+    testWidgets(
+      '18. PracticeScreen hiển thị codeSnippet và không lặp đáp án khi VI trùng EN',
+      (WidgetTester tester) async {
+        final repo = _createFakeRepository();
+        await tester.pumpWidget(signedInApp(repo));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Luyện tập nhanh · Quick Practice'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Luyện tập nhanh · Quick Practice'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('const double pi = 3.14;'), findsOneWidget);
-      // Ở chế độ Song ngữ, đáp án 'const' có VI == EN nên chỉ hiển thị đúng 1 lần
-      expect(find.text('const'), findsOneWidget);
+        expect(find.text('const double pi = 3.14;'), findsOneWidget);
+        // Ở chế độ Song ngữ, đáp án 'const' có VI == EN nên chỉ hiển thị đúng 1 lần
+        expect(find.text('const'), findsOneWidget);
 
-      // Đổi ngôn ngữ trực tiếp trong PracticeScreen sang English
-      await tester.tap(find.text('Song ngữ'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('English'));
-      await tester.pumpAndSettle();
+        // Đổi ngôn ngữ trực tiếp trong PracticeScreen sang English
+        await tester.tap(find.text('Song ngữ'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('English'));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.text('Which keyword creates a compile-time constant in Dart?'),
-        findsOneWidget,
-      );
-    });
+        expect(
+          find.text('Which keyword creates a compile-time constant in Dart?'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

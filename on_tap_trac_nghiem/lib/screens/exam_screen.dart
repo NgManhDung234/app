@@ -11,11 +11,13 @@ import 'result_screen.dart';
 class ExamScreen extends StatefulWidget {
   final QuizRepository quizRepository;
   final DisplayLanguage initialLanguage;
+  final ResultService? resultService;
 
   const ExamScreen({
     super.key,
     required this.quizRepository,
     this.initialLanguage = DisplayLanguage.bilingual,
+    this.resultService,
   });
 
   @override
@@ -23,7 +25,8 @@ class ExamScreen extends StatefulWidget {
 }
 
 class _ExamScreenState extends State<ExamScreen> {
-  final ResultService _resultService = ResultService();
+  late final ResultService _resultService =
+      widget.resultService ?? ResultService();
 
   List<TopicItem> _topics = [];
   List<QuestionItem> _questions = [];
@@ -55,11 +58,7 @@ class _ExamScreenState extends State<ExamScreen> {
     super.dispose();
   }
 
-  String _text({
-    required String vi,
-    required String en,
-    String? bilingual,
-  }) {
+  String _text({required String vi, required String en, String? bilingual}) {
     switch (widget.initialLanguage) {
       case DisplayLanguage.vi:
         return vi;
@@ -139,14 +138,15 @@ class _ExamScreenState extends State<ExamScreen> {
     });
 
     try {
-      final allQuestions =
-          await widget.quizRepository.getQuestionsByTopic(null);
+      final allQuestions = await widget.quizRepository.getQuestionsByTopic(
+        null,
+      );
 
       final filteredQuestions = _selectedTopicIds.isEmpty
           ? allQuestions
           : allQuestions
-              .where((q) => _selectedTopicIds.contains(q.topicId))
-              .toList();
+                .where((q) => _selectedTopicIds.contains(q.topicId))
+                .toList();
 
       if (filteredQuestions.isEmpty) {
         throw Exception(
@@ -243,19 +243,13 @@ class _ExamScreenState extends State<ExamScreen> {
   }
 
   Future<void> _confirmSubmit() async {
-    final unansweredCount =
-        _questions.length - _selectedAnswers.length;
+    final unansweredCount = _questions.length - _selectedAnswers.length;
 
     final shouldSubmit = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(
-            _text(
-              vi: 'Nộp bài thi?',
-              en: 'Submit exam?',
-            ),
-          ),
+          title: Text(_text(vi: 'Nộp bài thi?', en: 'Submit exam?')),
           content: Text(
             unansweredCount > 0
                 ? _resolveText(
@@ -270,21 +264,11 @@ class _ExamScreenState extends State<ExamScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(
-                _text(
-                  vi: 'Tiếp tục làm bài',
-                  en: 'Continue',
-                ),
-              ),
+              child: Text(_text(vi: 'Tiếp tục làm bài', en: 'Continue')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(
-                _text(
-                  vi: 'Nộp bài',
-                  en: 'Submit',
-                ),
-              ),
+              child: Text(_text(vi: 'Nộp bài', en: 'Submit')),
             ),
           ],
         );
@@ -309,8 +293,7 @@ class _ExamScreenState extends State<ExamScreen> {
 
       final selectedIndex = _selectedAnswers[question.id];
 
-      if (selectedIndex != null &&
-          selectedIndex == question.correctIndex) {
+      if (selectedIndex != null && selectedIndex == question.correctIndex) {
         correctQuestionIds.add(question.id);
       }
     }
@@ -383,9 +366,7 @@ class _ExamScreenState extends State<ExamScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (!_isExamStarted) {
@@ -398,11 +379,13 @@ class _ExamScreenState extends State<ExamScreen> {
   Widget _buildSetupScreen() {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_text(
-          vi: 'Thi thử',
-          en: 'Mock Exam',
-          bilingual: 'Thi thử · Mock Exam',
-        )),
+        title: Text(
+          _text(
+            vi: 'Thi thử',
+            en: 'Mock Exam',
+            bilingual: 'Thi thử · Mock Exam',
+          ),
+        ),
       ),
       body: _topics.isEmpty
           ? Center(
@@ -443,10 +426,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  _text(
-                    vi: 'KHỐI KIẾN THỨC',
-                    en: 'TOPICS',
-                  ),
+                  _text(vi: 'KHỐI KIẾN THỨC', en: 'TOPICS'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -459,8 +439,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 ),
                 const SizedBox(height: 12),
                 ..._topics.map((topic) {
-                  final selected =
-                      _selectedTopicIds.contains(topic.id);
+                  final selected = _selectedTopicIds.contains(topic.id);
 
                   return CheckboxListTile(
                     value: selected,
@@ -480,10 +459,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 }),
                 const SizedBox(height: 20),
                 Text(
-                  _text(
-                    vi: 'SỐ LƯỢNG CÂU HỎI',
-                    en: 'NUMBER OF QUESTIONS',
-                  ),
+                  _text(vi: 'SỐ LƯỢNG CÂU HỎI', en: 'NUMBER OF QUESTIONS'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -498,10 +474,7 @@ class _ExamScreenState extends State<ExamScreen> {
                         (count) => DropdownMenuItem(
                           value: count,
                           child: Text(
-                            _text(
-                              vi: '$count câu',
-                              en: '$count questions',
-                            ),
+                            _text(vi: '$count câu', en: '$count questions'),
                           ),
                         ),
                       )
@@ -520,12 +493,7 @@ class _ExamScreenState extends State<ExamScreen> {
                   child: FilledButton.icon(
                     onPressed: _startExam,
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(
-                      _text(
-                        vi: 'Bắt đầu thi',
-                        en: 'Start Exam',
-                      ),
-                    ),
+                    label: Text(_text(vi: 'Bắt đầu thi', en: 'Start Exam')),
                   ),
                 ),
               ],
@@ -557,9 +525,7 @@ class _ExamScreenState extends State<ExamScreen> {
                     _formatTime(),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: _remainingSeconds < 60
-                          ? Colors.red
-                          : null,
+                      color: _remainingSeconds < 60 ? Colors.red : null,
                     ),
                   ),
                 ],
@@ -587,10 +553,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  _resolveText(
-                    question.questionVi,
-                    question.questionEn,
-                  ),
+                  _resolveText(question.questionVi, question.questionEn),
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -608,9 +571,7 @@ class _ExamScreenState extends State<ExamScreen> {
                     ),
                     child: SelectableText(
                       question.codeSnippet,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                      ),
+                      style: const TextStyle(fontFamily: 'monospace'),
                     ),
                   ),
                 ],
@@ -635,10 +596,7 @@ class _ExamScreenState extends State<ExamScreen> {
                               }
                             },
                       title: Text(
-                        '$optionLabel. ${_resolveText(
-                          question.optionsVi[index],
-                          optionEn,
-                        )}',
+                        '$optionLabel. ${_resolveText(question.optionsVi[index], optionEn)}',
                       ),
                       selected: isSelected,
                     ),
@@ -646,10 +604,7 @@ class _ExamScreenState extends State<ExamScreen> {
                 }),
                 const SizedBox(height: 16),
                 Text(
-                  _text(
-                    vi: 'DANH SÁCH CÂU HỎI',
-                    en: 'QUESTION LIST',
-                  ),
+                  _text(vi: 'DANH SÁCH CÂU HỎI', en: 'QUESTION LIST'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
@@ -657,8 +612,9 @@ class _ExamScreenState extends State<ExamScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: List.generate(_questions.length, (index) {
-                    final answered = _selectedAnswers
-                        .containsKey(_questions[index].id);
+                    final answered = _selectedAnswers.containsKey(
+                      _questions[index].id,
+                    );
 
                     return SizedBox(
                       width: 42,
@@ -670,8 +626,8 @@ class _ExamScreenState extends State<ExamScreen> {
                           backgroundColor: index == _currentIndex
                               ? const Color(0xFF3F51B5)
                               : answered
-                                  ? const Color(0xFFE0E7FF)
-                                  : null,
+                              ? const Color(0xFFE0E7FF)
+                              : null,
                           foregroundColor: index == _currentIndex
                               ? Colors.white
                               : const Color(0xFF0F172A),
@@ -695,12 +651,7 @@ class _ExamScreenState extends State<ExamScreen> {
                       onPressed: _currentIndex > 0
                           ? () => _goToQuestion(_currentIndex - 1)
                           : null,
-                      child: Text(
-                        _text(
-                          vi: 'Câu trước',
-                          en: 'Previous',
-                        ),
-                      ),
+                      child: Text(_text(vi: 'Câu trước', en: 'Previous')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -711,14 +662,8 @@ class _ExamScreenState extends State<ExamScreen> {
                           : _confirmSubmit,
                       child: Text(
                         _currentIndex < _questions.length - 1
-                            ? _text(
-                                vi: 'Câu tiếp',
-                                en: 'Next',
-                              )
-                            : _text(
-                                vi: 'Nộp bài',
-                                en: 'Submit',
-                              ),
+                            ? _text(vi: 'Câu tiếp', en: 'Next')
+                            : _text(vi: 'Nộp bài', en: 'Submit'),
                       ),
                     ),
                   ),

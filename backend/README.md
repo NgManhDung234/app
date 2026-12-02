@@ -1,6 +1,6 @@
 # QuizMaster – máy chủ phòng thi và trợ lý AI
 
-Máy chủ Python phục vụ tài khoản, phòng thi và Gemini API. Phần luyện tập 300 câu và thi thử cục bộ vẫn dùng được khi không chạy máy chủ.
+Máy chủ Python phục vụ đăng nhập, phân quyền, phòng thi và Gemini API. Cần chạy máy chủ để đăng nhập; sau khi đăng nhập, phần luyện tập 300 câu và thi thử cục bộ sử dụng dữ liệu trên thiết bị.
 
 ## 1. Chuẩn bị
 
@@ -43,14 +43,14 @@ flutter devices
 flutter run -d chrome
 ```
 
-Có thể chọn `-d windows` hoặc Android Emulator. Với Windows/Chrome, app mặc định kết nối `127.0.0.1:8000`; Android Emulator dùng `10.0.2.2:8000`. Bấm biểu tượng **đám mây** trên trang chủ để đăng nhập. Chạy Windows desktop có thể cần bật Developer Mode để Flutter tạo symbolic link. Với Android thật cùng mạng, chạy server với `--host 0.0.0.0` và dùng `flutter run --dart-define=QUIZMASTER_API_URL=http://<IP-máy-chạy-server>:8000`; đây chỉ là cách chạy debug trong mạng tin cậy. Bản release cần địa chỉ HTTPS.
+Có thể chọn `-d windows` hoặc Android Emulator. Với Windows/Chrome, app mặc định kết nối `127.0.0.1:8000`; Android Emulator dùng `10.0.2.2:8000`. Ứng dụng mở màn hình đăng nhập; sau khi xác thực, trang chủ hiển thị chức năng phù hợp với vai trò. Chạy Windows desktop có thể cần bật Developer Mode để Flutter tạo symbolic link. Với Android thật cùng mạng, chạy server với `--host 0.0.0.0` và dùng `flutter run --dart-define=QUIZMASTER_API_URL=http://<IP-máy-chạy-server>:8000`; đây chỉ là cách chạy debug trong mạng tin cậy. Bản release cần địa chỉ HTTPS.
 
 ## 4. Kịch bản kiểm tra
 
-1. Đăng nhập giảng viên bằng tài khoản ở bước 2. Chọn **Tạo phòng thi**, nhập tên phòng, câu hỏi và bốn phương án, chọn đáp án đúng rồi bấm **Thêm câu hỏi**. Lặp lại nếu cần; nhập thời gian làm bài (phút), tạo phòng và sao chép mã.
+1. Đăng nhập giảng viên bằng tài khoản ở bước 2. Tại trang chủ, chọn **Tạo phòng & đề thi**, nhập tên phòng, câu hỏi và bốn phương án, chọn đáp án đúng rồi bấm **Thêm câu vào đề**. Lặp lại nếu cần; nhập thời gian làm bài (phút), tạo phòng và sao chép mã.
 2. Đăng xuất, đăng ký một tài khoản học sinh và đăng nhập. Chọn **Tham gia phòng thi**, nhập mã, chọn đáp án và nộp. Câu hỏi phòng thi không hiển thị đáp án hay lời giải.
 3. Đăng nhập giảng viên, mở **Phòng thi của tôi** và bấm biểu tượng biểu đồ để xem kết quả. Cũng có thể đóng phòng và chốt các câu trả lời đã lưu.
-4. Trong mục trực tuyến, chọn **Hỏi trợ lý AI**. Trong chế độ luyện tập cục bộ, sau khi chọn đáp án có nút **Hỏi AI về câu này** để gửi thêm nội dung câu hỏi. Cần đăng nhập, có khóa và mạng. Máy chủ từ chối AI khi tài khoản đang làm bài thi phòng.
+4. Trên trang chủ, chọn **Trợ lý học tập AI**. Trong chế độ luyện tập cục bộ, sau khi chọn đáp án có nút **Hỏi AI về câu này** để gửi thêm nội dung câu hỏi. Cần đăng nhập, có khóa và mạng. Máy chủ từ chối AI khi tài khoản đang làm bài thi phòng.
 
 Khi chọn đáp án trong phòng, app gửi lựa chọn lên máy chủ. Người học có thể vào lại phòng trước hạn để khôi phục các lựa chọn đã lưu. Khi hết hạn, máy chủ chấm các lựa chọn đã nhận khi giảng viên mở kết quả; nếu mất kết nối trước khi lưu thì lựa chọn chưa gửi được sẽ không được tính. Một tài khoản chỉ có một lượt trong mỗi phòng.
 

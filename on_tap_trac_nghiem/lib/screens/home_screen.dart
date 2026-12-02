@@ -6,12 +6,20 @@ import 'exam_screen.dart';
 import 'statistics_screen.dart';
 import '../services/result_service.dart';
 import 'wrong_questions_screen.dart';
-import 'online_screen.dart';
+import 'classroom_screen.dart';
+import '../services/auth_service.dart';
 
 class HomeScreen extends StatefulWidget {
   final QuizRepository quizRepository;
+  final UserSession session;
+  final VoidCallback onLogout;
 
-  const HomeScreen({super.key, required this.quizRepository});
+  const HomeScreen({
+    super.key,
+    required this.quizRepository,
+    required this.session,
+    required this.onLogout,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -39,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (_) => ExamScreen(
           quizRepository: widget.quizRepository,
+          resultService: ResultService(userId: widget.session.username),
           initialLanguage: _selectedLanguage,
         ),
       ),
@@ -51,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => StatisticsScreen(
-          resultService: ResultService(),
+          resultService: ResultService(userId: widget.session.username),
           quizRepository: widget.quizRepository,
           initialLanguage: _selectedLanguage,
         ),
@@ -66,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(
         builder: (_) => WrongQuestionsScreen(
           quizRepository: widget.quizRepository,
+          resultService: ResultService(userId: widget.session.username),
           initialLanguage: _selectedLanguage,
         ),
       ),
@@ -169,6 +179,14 @@ class _HomeScreenState extends State<HomeScreen> {
               _buildCoreGrid(),
               const SizedBox(height: 28),
               _buildSectionTitle(
+                widget.session.isTeacher
+                    ? 'QUẢN LÝ PHÒNG THI · CLASSROOM'
+                    : 'PHÒNG THI · CLASSROOM',
+              ),
+              const SizedBox(height: 12),
+              _buildClassroomActions(),
+              const SizedBox(height: 28),
+              _buildSectionTitle(
                 _text(
                   vi: 'ÔN TẬP & THEO DÕI',
                   en: 'REVIEW & INSIGHTS',
@@ -184,6 +202,86 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildClassroomActions() {
+    final scope = SessionScope.maybeOf(context)!;
+    Widget action(IconData icon, String title, String subtitle, Widget screen) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: _surfaceColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: _borderColor),
+          ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 5,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: _primarySoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: _primaryColor),
+            ),
+            title: Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: _textPrimary,
+              ),
+            ),
+            subtitle: Text(
+              subtitle,
+              style: const TextStyle(color: _textSecondary, fontSize: 12),
+            ),
+            trailing: const Icon(
+              Icons.chevron_right_rounded,
+              color: _textSecondary,
+            ),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => screen),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        if (widget.session.isTeacher) ...[
+          action(
+            Icons.add_task_rounded,
+            'Tạo phòng & đề thi',
+            'Soạn câu hỏi và chia sẻ mã phòng',
+            CreateRoom(request: scope.request),
+          ),
+          action(
+            Icons.meeting_room_outlined,
+            'Phòng thi của tôi',
+            'Theo dõi kết quả và đóng phòng',
+            RoomList(request: scope.request),
+          ),
+        ] else
+          action(
+            Icons.login_rounded,
+            'Tham gia phòng thi',
+            'Nhập mã do giảng viên cung cấp',
+            JoinRoom(request: scope.request),
+          ),
+        action(
+          Icons.auto_awesome_outlined,
+          'Trợ lý học tập AI',
+          'Đặt câu hỏi về Flutter và Dart',
+          AiScreen(request: scope.request),
+        ),
+      ],
+    );
+  }
+
   Widget _buildHeader() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -193,11 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _text(
-                  vi: 'Xin chào,',
-                  en: 'Welcome back,',
-                  bilingual: 'Xin chào · Welcome,',
-                ),
+                '${widget.session.username} · ${widget.session.isTeacher ? 'Giảng viên' : 'Học sinh'}',
                 style: const TextStyle(
                   fontSize: 14,
                   color: _textSecondary,
@@ -218,12 +312,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         IconButton(
-          tooltip: 'Học tập trực tuyến',
-          icon: const Icon(Icons.cloud_outlined),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const OnlineScreen()),
-          ),
+          tooltip: 'Đăng xuất',
+          icon: const Icon(Icons.logout_rounded),
+          onPressed: widget.onLogout,
         ),
         const SizedBox(width: 12),
         PopupMenuButton<DisplayLanguage>(
