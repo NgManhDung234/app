@@ -211,7 +211,7 @@ async def ai(data: AiInput, authorization: str | None = Header(default=None)):
     if not key: raise HTTPException(503, 'Máy chủ chưa cấu hình trợ lý AI')
     async with httpx.AsyncClient(timeout=30) as client:
         try:
-            model = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
+            model = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
             if not model.replace('-', '').replace('.', '').isalnum(): raise HTTPException(503, 'Tên mô hình không hợp lệ')
             response = await client.post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', headers={'x-goog-api-key': key}, json={'contents':[{'parts':[{'text':'Bạn là trợ giảng Flutter và Dart. Giải thích dễ hiểu, thừa nhận khi không chắc chắn. Bối cảnh ôn tập: '+data.context+'\nCâu hỏi: '+data.question}]}]})
             response.raise_for_status()

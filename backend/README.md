@@ -24,11 +24,11 @@ Lệnh cuối yêu cầu đặt tên và mật khẩu giảng viên (ít nhất 
 Sau đó, trong cùng cửa sổ PowerShell:
 
 ```powershell
-$env:GEMINI_API_KEY = 'DAN_KHOA_CUA_BAN_VAO_DAY'
+$env:GEMINI_API_KEY = [Environment]::GetEnvironmentVariable('GEMINI_API_KEY', 'User')
 .\.venv\Scripts\python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-Giữ cửa sổ mở khi sử dụng app. Không có khóa vẫn chạy được phòng thi; AI sẽ báo chưa cấu hình. Mô hình mặc định là `gemini-2.5-flash`; có thể chọn mô hình được tài khoản hỗ trợ bằng biến `GEMINI_MODEL`. Nếu API báo lỗi, kiểm tra khóa, mô hình, kết nối và hạn mức tài khoản. Người chạy có thể dùng khóa của chính mình.
+Giữ cửa sổ mở khi sử dụng app. Không có khóa vẫn chạy được phòng thi; AI sẽ báo chưa cấu hình. Mô hình mặc định là `gemini-3.5-flash-lite`; có thể chọn mô hình được tài khoản hỗ trợ bằng biến `GEMINI_MODEL`. Nếu API báo lỗi, kiểm tra khóa, mô hình, kết nối và hạn mức tài khoản. Người chạy có thể dùng khóa của chính mình.
 
 Cơ sở dữ liệu `quizmaster.sqlite3` được tạo tại thư mục chạy server. Không commit cơ sở dữ liệu hoặc thư mục `.venv`; chúng đã được đưa vào `.gitignore`.
 
